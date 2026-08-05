@@ -30,10 +30,14 @@ interface JobResult {
   monthlyCommuteCost: number | null
 }
 
+interface PaginationInfo { total: number; page: number; pageSize: number }
+
 interface Props {
-  results: { jobs: JobResult[] } | null
+  results: JobResult[]
   loading: boolean
   searched: boolean
+  pagination?: PaginationInfo | null
+  onPageChange?: (page: number) => void
 }
 
 function SkeletonCard() {
@@ -53,7 +57,35 @@ function SkeletonCard() {
   )
 }
 
-export function JobGrid({ results, loading, searched }: Props) {
+function Pagination({ pagination, onPageChange }: Readonly<{ pagination: PaginationInfo; onPageChange?: (pge: number) => void }>) {
+  const { total, page, pageSize } = pagination
+  const totalPages = Math.ceil(total / pageSize)
+  if (totalPages <= 1) return null
+
+  return (
+    <div className="flex items-center justify-center gap-2 pt-4">
+      <button
+        onClick={() => onPageChange?.(page - 1)}
+        disabled={page <= 1}
+        className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+      >
+        ← Prev
+      </button>
+      <span className="text-sm text-slate-500 dark:text-slate-400">
+        Page {page} of {totalPages}
+      </span>
+      <button
+        onClick={() => onPageChange?.(page + 1)}
+        disabled={page >= totalPages}
+        className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+      >
+        Next →
+      </button>
+    </div>
+  )
+}
+
+export function JobGrid({ results, loading, searched, pagination, onPageChange }: Readonly<Props>) {
   if (loading) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -64,7 +96,7 @@ export function JobGrid({ results, loading, searched }: Props) {
     )
   }
 
-  if (searched && results && results.jobs.length === 0) {
+  if (searched && results.length === 0) {
     return (
       <div className="py-16 text-center text-slate-500 dark:text-slate-400">
         No jobs found matching your criteria.
@@ -72,19 +104,17 @@ export function JobGrid({ results, loading, searched }: Props) {
     )
   }
 
-  if (!results || results.jobs.length === 0) {
-    return null
-  }
+  if (results.length === 0) return null
 
-  const { jobs } = results
+  const total = pagination?.total ?? results.length
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-slate-500 dark:text-slate-400">
-        {jobs.length} {jobs.length === 1 ? 'job' : 'jobs'} found
+        {total} {total === 1 ? 'job' : 'jobs'} found
       </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {jobs.map((result) => (
+        {results.map((result) => (
           <JobCard
             key={result.job.id}
             job={result.job}
@@ -94,6 +124,7 @@ export function JobGrid({ results, loading, searched }: Props) {
           />
         ))}
       </div>
+      {pagination && <Pagination pagination={pagination} onPageChange={onPageChange} />}
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { resolvers } from '@/lib/graphql/resolvers'
 import { City } from '@prisma/client'
 
 const mockPrisma = {
-  job: { findMany: jest.fn() },
+  job: { findMany: jest.fn(), count: jest.fn() },
   commuterTown: { findMany: jest.fn() },
   techHub: { findMany: jest.fn() },
   commuteRoute: { findMany: jest.fn() },
@@ -33,19 +33,26 @@ const sampleRoute = {
 beforeEach(() => jest.clearAllMocks())
 
 describe('jobs resolver', () => {
+  beforeEach(() => {
+    mockPrisma.job.count.mockResolvedValue(1)
+  })
+
   it('returns job results with monthlyCommuteCost when originTownId provided', async () => {
     mockPrisma.job.findMany.mockResolvedValue([sampleJob])
     mockPrisma.commuteRoute.findMany.mockResolvedValue([sampleRoute])
 
-    const results = await (resolvers.Query.jobs as Function)(
+    const page = await (resolvers.Query.jobs as Function)(
       null,
       { originTownId: 'town-1' },
       ctx,
     )
 
-    expect(results).toHaveLength(1)
-    expect(results[0].monthlyCommuteCost).toBeCloseTo(52.0 * 2 * 4) // 416
-    expect(results[0].commute).toEqual(sampleRoute)
+    expect(page.jobs).toHaveLength(1)
+    expect(page.jobs[0].monthlyCommuteCost).toBeCloseTo(52.0 * 2 * 4) // 416
+    expect(page.jobs[0].commute).toEqual(sampleRoute)
+    expect(page.total).toBe(1)
+    expect(page.page).toBe(1)
+    expect(page.pageSize).toBe(20)
   })
 
   it('filters by sponsorOnly', async () => {
@@ -81,13 +88,24 @@ describe('jobs resolver', () => {
     mockPrisma.job.findMany.mockResolvedValue([sampleJob])
     mockPrisma.commuteRoute.findMany.mockResolvedValue([slowRoute])
 
-    const results = await (resolvers.Query.jobs as Function)(
+    const page = await (resolvers.Query.jobs as Function)(
       null,
       { originTownId: 'town-1', maxTravelMinutes: 60 },
       ctx,
     )
 
-    expect(results).toHaveLength(0)
+    expect(page.jobs).toHaveLength(0)
+  })
+
+  it('uses page and pageSize for pagination', async () => {
+    mockPrisma.job.findMany.mockResolvedValue([])
+    mockPrisma.commuteRoute.findMany.mockResolvedValue([])
+
+    await (resolvers.Query.jobs as Function)(null, { page: 3, pageSize: 10 }, ctx)
+
+    expect(mockPrisma.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ skip: 20, take: 10 }),
+    )
   })
 })
 

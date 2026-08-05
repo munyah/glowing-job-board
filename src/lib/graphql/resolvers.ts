@@ -15,10 +15,15 @@ export const resolvers = {
         minSalary?: number
         maxTravelMinutes?: number
         originTownId?: string
+        page?: number
+        pageSize?: number
       },
       ctx: GraphQLContext,
     ) {
       const { city, sponsorOnly, minSalary, maxTravelMinutes, originTownId } = args
+      const page = Math.max(1, args.page ?? 1)
+      const pageSize = Math.min(100, Math.max(1, args.pageSize ?? 21))
+      const skip = (page - 1) * pageSize
 
       const companyFilter: Record<string, unknown> = {}
       if (city) companyFilter.techHub = { city }
@@ -28,14 +33,18 @@ export const resolvers = {
       if (Object.keys(companyFilter).length) where.company = companyFilter
       if (minSalary != null) where.salaryMin = { gte: minSalary }
 
-      const jobs = await ctx.prisma.job.findMany({
-        where,
-        include: { company: { include: { techHub: true } } },
-        take: 50,
-        orderBy: { postedAt: 'desc' },
-      })
+      const [total, jobs] = await Promise.all([
+        ctx.prisma.job.count({ where }),
+        ctx.prisma.job.findMany({
+          where,
+          include: { company: { include: { techHub: true } } },
+          skip,
+          take: pageSize,
+          orderBy: { postedAt: 'desc' },
+        }),
+      ])
 
-      let commuteMap = new Map<string, (typeof jobs)[0]['company']['techHub'] & {
+      const commuteMap = new Map<string, (typeof jobs)[0]['company']['techHub'] & {
         id: string; originTownId: string; destinationHubId: string
         durationMinutes: number; anytimeReturnCost: number
         flexiSeasonCost: number | null; monthlyPassCost: number | null
@@ -43,10 +52,10 @@ export const resolvers = {
 
       if (originTownId) {
         const routes = await ctx.prisma.commuteRoute.findMany({ where: { originTownId } })
-        routes.forEach(r => commuteMap.set(r.destinationHubId, r as any))
+        routes.forEach(r => commuteMap.set(r.destinationHubId, r as never))
       }
 
-      return jobs
+      const filteredJobs = jobs
         .map(job => {
           const commute = commuteMap.get(job.company.techHubId) ?? null
           if (maxTravelMinutes != null && commute && commute.durationMinutes > maxTravelMinutes) {
@@ -58,6 +67,8 @@ export const resolvers = {
           return { job, company: job.company, commute, monthlyCommuteCost }
         })
         .filter((x): x is NonNullable<typeof x> => x !== null)
+
+      return { jobs: filteredJobs, total, page, pageSize }
     },
 
     async commuterTowns(_: unknown, __: unknown, ctx: GraphQLContext) {

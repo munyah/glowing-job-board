@@ -1,4 +1,4 @@
-import { JobBoardProvider, NormalizedJob, extractTechStack } from './types'
+import { extractTechStack, JobBoardProvider, NormalizedJob } from './types'
 
 interface ReedJob {
   jobTitle: string
@@ -44,6 +44,7 @@ export class ReedProvider implements JobBoardProvider {
     return results.map(job => ({
       title: job.jobTitle,
       companyName: job.employerName,
+      companyLocation: '',
       salaryMin: job.minimumSalary ?? null,
       salaryMax: job.maximumSalary ?? null,
       jobUrl: job.jobUrl,

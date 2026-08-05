@@ -46,6 +46,8 @@ function formatSalary(min: number | null, max: number | null): string | null {
 export function JobCard({ job, company, commute, monthlyCommuteCost }: Props) {
   const salary = formatSalary(job.salaryMin, job.salaryMax)
 
+  console.debug('job details :: ', job)
+
   return (
     <article className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-sm flex flex-col gap-3">
       {/* Header */}
@@ -94,6 +96,13 @@ export function JobCard({ job, company, commute, monthlyCommuteCost }: Props) {
           </span>
         </div>
       )}
+
+      {job.jobUrl && (
+        <a href={job.jobUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+          View Job
+        </a>
+      )}
+
     </article>
   )
 }

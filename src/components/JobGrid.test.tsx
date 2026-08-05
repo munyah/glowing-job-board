@@ -25,27 +25,44 @@ const makeJob = (id: string) => ({
 
 describe('JobGrid', () => {
   it('shows 6 skeleton cards when loading', () => {
-    render(<JobGrid results={null} loading={true} searched={false} />)
+    render(<JobGrid results={[]} loading={true} searched={false} />)
     expect(screen.getAllByTestId('skeleton-card')).toHaveLength(6)
   })
 
   it('renders job cards when results are provided', () => {
-    const results = { jobs: [makeJob('1'), makeJob('2'), makeJob('3')] }
-    render(<JobGrid results={results} loading={false} searched={true} />)
+    render(<JobGrid results={[makeJob('1'), makeJob('2'), makeJob('3')]} loading={false} searched={true} />)
     expect(screen.getByText('Job 1')).toBeInTheDocument()
     expect(screen.getByText('Job 2')).toBeInTheDocument()
     expect(screen.getByText('Job 3')).toBeInTheDocument()
   })
 
   it('shows "No jobs found" when searched and no results', () => {
-    const results = { jobs: [] }
-    render(<JobGrid results={results} loading={false} searched={true} />)
+    render(<JobGrid results={[]} loading={false} searched={true} />)
     expect(screen.getByText(/no jobs found/i)).toBeInTheDocument()
   })
 
-  it('shows result count when jobs are present', () => {
-    const results = { jobs: [makeJob('1'), makeJob('2')] }
-    render(<JobGrid results={results} loading={false} searched={true} />)
-    expect(screen.getByText(/2 jobs? found/i)).toBeInTheDocument()
+  it('shows total count from pagination when provided', () => {
+    const pagination = { total: 47, page: 1, pageSize: 20 }
+    render(<JobGrid results={[makeJob('1'), makeJob('2')]} loading={false} searched={true} pagination={pagination} />)
+    expect(screen.getByText(/47 jobs found/i)).toBeInTheDocument()
+  })
+
+  it('shows Prev/Next buttons when more than one page', () => {
+    const pagination = { total: 50, page: 1, pageSize: 20 }
+    render(<JobGrid results={[makeJob('1')]} loading={false} searched={true} pagination={pagination} />)
+    expect(screen.getByText(/next/i)).toBeInTheDocument()
+    expect(screen.getByText(/prev/i)).toBeInTheDocument()
+  })
+
+  it('disables Prev on first page and Next on last page', () => {
+    const firstPage = { total: 40, page: 1, pageSize: 20 }
+    const { rerender } = render(<JobGrid results={[makeJob('1')]} loading={false} searched={true} pagination={firstPage} />)
+    expect(screen.getByText(/← prev/i)).toBeDisabled()
+    expect(screen.getByText(/next →/i)).not.toBeDisabled()
+
+    const lastPage = { total: 40, page: 2, pageSize: 20 }
+    rerender(<JobGrid results={[makeJob('1')]} loading={false} searched={true} pagination={lastPage} />)
+    expect(screen.getByText(/next →/i)).toBeDisabled()
+    expect(screen.getByText(/← prev/i)).not.toBeDisabled()
   })
 })

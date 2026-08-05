@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { SearchPanel } from '@/components/SearchPanel'
 import { JobGrid } from '@/components/JobGrid'
@@ -33,15 +33,23 @@ interface JobResult {
   monthlyCommuteCost: number | null
 }
 
+interface PaginationInfo { total: number; page: number; pageSize: number }
+
 export default function Home() {
-  const [results, setResults] = useState<{ jobs: JobResult[] } | null>(null)
+  const [results, setResults] = useState<JobResult[]>([])
   const [loading, setLoading] = useState(false)
   const [searched, setSearched] = useState(false)
+  const [pagination, setPagination] = useState<PaginationInfo | null>(null)
+  const goToPageRef = useRef<((page: number) => void) | null>(null)
 
-  const handleResults = (data: { jobs: unknown[] } | null, isLoading: boolean) => {
+  const handleResults = (
+    data: { jobs: unknown[]; total: number; page: number; pageSize: number } | null,
+    isLoading: boolean,
+  ) => {
     setLoading(isLoading)
     if (data) {
-      setResults(data as { jobs: JobResult[] })
+      setResults(data.jobs as JobResult[])
+      setPagination({ total: data.total, page: data.page, pageSize: data.pageSize })
       setSearched(true)
     }
   }
@@ -58,8 +66,17 @@ export default function Home() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-8 flex flex-col gap-6">
-        <SearchPanel onResults={handleResults} />
-        <JobGrid results={results} loading={loading} searched={searched} />
+        <SearchPanel
+          onResults={handleResults}
+          onPageChange={(fn) => { goToPageRef.current = fn }}
+        />
+        <JobGrid
+          results={results}
+          loading={loading}
+          searched={searched}
+          pagination={pagination}
+          onPageChange={(p) => goToPageRef.current?.(p)}
+        />
       </main>
     </div>
   )

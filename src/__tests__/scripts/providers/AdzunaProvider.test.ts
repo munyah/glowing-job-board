@@ -14,10 +14,12 @@ function makeJob(overrides: object = {}) {
   return {
     title: 'Software Engineer',
     company: { display_name: 'Acme Ltd' },
+    location: { display_name: 'London' },
     salary_min: 50000,
     salary_max: 80000,
     redirect_url: 'https://adzuna.com/job/123',
     description: 'We use React and TypeScript in our stack',
+    created: new Date().toISOString(),
     ...overrides,
   }
 }
@@ -42,6 +44,9 @@ describe('AdzunaProvider', () => {
     expect(calledUrl).toContain('app_key=test-api-key')
     expect(calledUrl).toContain('where=London')
     expect(calledUrl).toContain('category=it-jobs')
+    expect(calledUrl).toContain('max_days_old=31')
+    expect(calledUrl).toContain('sort_by=date')
+    expect(calledUrl).toContain('sort_dir=down')
   })
 
   it('normalises job fields correctly', async () => {
@@ -78,6 +83,25 @@ describe('AdzunaProvider', () => {
 
     expect(jobs[0].salaryMin).toBeNull()
     expect(jobs[0].salaryMax).toBeNull()
+  })
+
+  it('excludes jobs older than one month', async () => {
+    const oldDate = new Date()
+    oldDate.setMonth(oldDate.getMonth() - 2)
+    const recentDate = new Date()
+
+    mockFetch
+      .mockResolvedValueOnce(makeAdzunaResponse([
+        makeJob({ created: oldDate.toISOString() }),
+        makeJob({ created: recentDate.toISOString(), redirect_url: 'https://adzuna.com/job/recent' }),
+      ]))
+      .mockResolvedValue(makeAdzunaResponse([]))
+
+    const provider = new AdzunaProvider()
+    const jobs = await provider.fetchJobs('London')
+
+    expect(jobs).toHaveLength(1)
+    expect(jobs[0].jobUrl).toBe('https://adzuna.com/job/recent')
   })
 
   it('paginates through up to 5 pages', async () => {

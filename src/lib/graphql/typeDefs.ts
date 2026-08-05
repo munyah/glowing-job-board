@@ -53,6 +53,13 @@ export const typeDefs = /* GraphQL */ `
     monthlyCommuteCost: Float
   }
 
+  type JobsPage {
+    jobs: [JobResult!]!
+    total: Int!
+    page: Int!
+    pageSize: Int!
+  }
+
   type Query {
     jobs(
       city: City
@@ -60,7 +67,9 @@ export const typeDefs = /* GraphQL */ `
       minSalary: Int
       maxTravelMinutes: Int
       originTownId: ID
-    ): [JobResult!]!
+      page: Int
+      pageSize: Int
+    ): JobsPage!
     commuterTowns: [CommuterTown!]!
     techHubs(city: City): [TechHub!]!
   }

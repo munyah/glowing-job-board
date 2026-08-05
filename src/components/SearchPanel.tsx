@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gql } from '@apollo/client'
 import { useQuery, useLazyQuery } from '@apollo/client/react'
 
@@ -20,6 +20,8 @@ const SEARCH_JOBS = gql`
     $minSalary: Int
     $maxTravelMinutes: Int
     $originTownId: ID
+    $page: Int
+    $pageSize: Int
   ) {
     jobs(
       city: $city
@@ -27,32 +29,39 @@ const SEARCH_JOBS = gql`
       minSalary: $minSalary
       maxTravelMinutes: $maxTravelMinutes
       originTownId: $originTownId
+      page: $page
+      pageSize: $pageSize
     ) {
-      job {
-        id
-        title
-        salaryMin
-        salaryMax
-        techStack
-        isHybrid
-        officeDaysPerWeek
-        jobUrl
-        postedAt
+      total
+      page
+      pageSize
+      jobs {
+        job {
+          id
+          title
+          salaryMin
+          salaryMax
+          techStack
+          isHybrid
+          officeDaysPerWeek
+          jobUrl
+          postedAt
+        }
+        company {
+          id
+          name
+          isLicensedSponsor
+          licenseType
+        }
+        commute {
+          id
+          durationMinutes
+          anytimeReturnCost
+          flexiSeasonCost
+          monthlyPassCost
+        }
+        monthlyCommuteCost
       }
-      company {
-        id
-        name
-        isLicensedSponsor
-        licenseType
-      }
-      commute {
-        id
-        durationMinutes
-        anytimeReturnCost
-        flexiSeasonCost
-        monthlyPassCost
-      }
-      monthlyCommuteCost
     }
   }
 `
@@ -61,26 +70,30 @@ const CITIES = ['LONDON', 'BIRMINGHAM'] as const
 const MAX_TRAVEL_OPTIONS = [30, 45, 60, 90, 120]
 
 interface CommuterTown { id: string; name: string; closestStation: string }
-interface JobResultData { jobs: unknown[] }
+interface JobResultData { jobs: { jobs: unknown[]; total: number; page: number; pageSize: number } }
 
 interface Props {
-  onResults: (data: { jobs: unknown[] } | null, loading: boolean) => void
+  onResults: (data: { jobs: unknown[]; total: number; page: number; pageSize: number } | null, loading: boolean) => void
+  onPageChange?: (goToPage: (page: number) => void) => void
 }
 
-export function SearchPanel({ onResults }: Props) {
+export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
   const { data: townsData } = useQuery<{ commuterTowns: CommuterTown[] }>(GET_COMMUTER_TOWNS)
   const [searchJobs, { data: jobsData, loading: jobsLoading, error: jobsError }] =
     useLazyQuery<JobResultData>(SEARCH_JOBS)
 
-  // Propagate query state changes to parent via effect (Apollo v4 removed onCompleted/onError from useLazyQuery)
-  useEffect(() => {
-    if (jobsLoading) return
-    if (jobsData !== undefined) {
-      onResults(jobsData as { jobs: unknown[] }, false)
-    } else if (jobsError) {
-      onResults(null, false)
-    }
-  }, [jobsData, jobsLoading, jobsError]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [page, setPage] = useState(1)
+  // Store current filter vars so page changes can re-run with the same filters
+  const currentVarsRef = useRef<Record<string, unknown>>({ sponsorOnly: true, minSalary: 41700 })
+
+
+
+  const runSearch = (vars: Record<string, unknown>, targetPage: number) => {
+    currentVarsRef.current = vars
+    setPage(targetPage)
+    onResults(null, true)
+    searchJobs({ variables: { ...vars, page: targetPage } })
+  }
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -93,17 +106,38 @@ export function SearchPanel({ onResults }: Props) {
     const minSalary = fd.get('minSalary') as string | null
     const sponsorOnly = (form.querySelector('#sponsorOnly') as HTMLInputElement)?.checked ?? false
 
-    onResults(null, true) // signal loading state to parent
-    searchJobs({
-      variables: {
-        originTownId: originTownId || undefined,
-        city: city || undefined,
-        maxTravelMinutes: maxTravelMinutes ? parseInt(maxTravelMinutes, 10) : undefined,
-        minSalary: minSalary ? parseInt(minSalary, 10) : undefined,
-        sponsorOnly,
-      },
-    })
+    runSearch({
+      originTownId: originTownId || undefined,
+      city: city || undefined,
+      maxTravelMinutes: maxTravelMinutes ? Number.parseInt(maxTravelMinutes, 10) : undefined,
+      minSalary: minSalary ? Number.parseInt(minSalary, 10) : undefined,
+      sponsorOnly,
+    }, 1) // always reset to page 1 on new search
   }
+
+  // Propagate query state changes to parent via effect (Apollo v4 removed onCompleted/onError from useLazyQuery)
+  useEffect(() => {
+    if (jobsLoading) return
+    if (jobsData?.jobs) {
+      const page = jobsData.jobs
+      onResults({ jobs: page.jobs, total: page.total, page: page.page, pageSize: page.pageSize }, false)
+    } else if (jobsError) {
+      onResults(null, false)
+    }
+  }, [jobsData, jobsLoading, jobsError]) // eslint-disable-line react-hooks/exhaustive-deps
+
+
+  // Auto-search on mount with default filters
+  useEffect(() => {
+    onResults(null, true)
+    searchJobs({ variables: { ...currentVarsRef.current, page: 1 } })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Expose goToPage to parent so JobGrid pagination controls can trigger page changes
+  useEffect(() => {
+    onPageChange?.((targetPage: number) => runSearch(currentVarsRef.current, targetPage))
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
 
   const towns: CommuterTown[] = townsData?.commuterTowns ?? []
 
@@ -112,7 +146,7 @@ export function SearchPanel({ onResults }: Props) {
       onSubmit={handleSubmit}
       className="flex flex-wrap gap-4 p-4 bg-white dark:bg-slate-900 rounded-xl shadow"
     >
-      <div className="flex flex-col gap-1">
+      <div className="hidden flex-col gap-1">
         <label htmlFor="originTown" className="text-sm font-medium text-slate-700 dark:text-slate-300">
           Origin Town
         </label>
@@ -148,7 +182,7 @@ export function SearchPanel({ onResults }: Props) {
         </select>
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="hidden flex-col gap-1">
         <label htmlFor="maxTravel" className="text-sm font-medium text-slate-700 dark:text-slate-300">
           Max Travel (min)
         </label>
@@ -187,6 +221,7 @@ export function SearchPanel({ onResults }: Props) {
           id="sponsorOnly"
           name="sponsorOnly"
           type="checkbox"
+          defaultChecked
           className="h-4 w-4 rounded border-slate-300"
         />
       </div>
