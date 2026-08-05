@@ -1,0 +1,9 @@
+{
+    "editor.fontSize": 12,
+    "editor.fontWeight": "normal",
+    "workbench.colorTheme": "GitHub Dark Dimmed",
+    "sonarlint.connectedMode.project": {
+        "connectionId": "gvicodebusters",
+        "projectKey": "gvicodebusters_bushwise-forms"
+    }
+}
