@@ -69,4 +69,6 @@ model CommuteRoute {
   anytimeReturnCost Float
   flexiSeasonCost   Float?
   monthlyPassCost   Float?
+
+  @@unique([originTownId, destinationHubId])
 }
