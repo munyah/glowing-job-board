@@ -7,9 +7,12 @@ const mockSearch = jest.fn()
 
 jest.mock('@apollo/client', () => ({
   ...jest.requireActual('@apollo/client'),
+  gql: jest.requireActual('@apollo/client').gql,
+}))
+
+jest.mock('@apollo/client/react', () => ({
   useQuery: (...args: unknown[]) => mockUseQuery(...args),
   useLazyQuery: (...args: unknown[]) => mockUseLazyQuery(...args),
-  gql: jest.requireActual('@apollo/client').gql,
 }))
 
 describe('SearchPanel', () => {

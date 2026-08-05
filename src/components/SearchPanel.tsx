@@ -1,6 +1,8 @@
 'use client'
 
-import { useQuery, useLazyQuery, gql } from '@apollo/client'
+import { useEffect } from 'react'
+import { gql } from '@apollo/client'
+import { useQuery, useLazyQuery } from '@apollo/client/react'
 
 const GET_COMMUTER_TOWNS = gql`
   query GetCommuterTowns {
@@ -64,10 +66,17 @@ interface Props {
 
 export function SearchPanel({ onResults }: Props) {
   const { data: townsData } = useQuery(GET_COMMUTER_TOWNS)
-  const [searchJobs] = useLazyQuery(SEARCH_JOBS, {
-    onCompleted: (data) => onResults(data, false),
-    onError: () => onResults(null, false),
-  })
+  const [searchJobs, { data: jobsData, loading: jobsLoading, error: jobsError }] = useLazyQuery(SEARCH_JOBS)
+
+  // Propagate query state changes to parent via effect (Apollo v4 removed onCompleted/onError from useLazyQuery)
+  useEffect(() => {
+    if (jobsLoading) return
+    if (jobsData !== undefined) {
+      onResults(jobsData, false)
+    } else if (jobsError) {
+      onResults(null, false)
+    }
+  }, [jobsData, jobsLoading, jobsError]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -80,7 +89,7 @@ export function SearchPanel({ onResults }: Props) {
     const minSalary = fd.get('minSalary') as string | null
     const sponsorOnly = (form.querySelector('#sponsorOnly') as HTMLInputElement)?.checked ?? false
 
-    onResults(null, true)
+    onResults(null, true) // signal loading state to parent
     searchJobs({
       variables: {
         originTownId: originTownId || undefined,
