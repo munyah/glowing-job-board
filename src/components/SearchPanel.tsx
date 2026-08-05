@@ -1,0 +1,191 @@
+'use client'
+
+import { useQuery, useLazyQuery, gql } from '@apollo/client'
+
+const GET_COMMUTER_TOWNS = gql`
+  query GetCommuterTowns {
+    commuterTowns {
+      id
+      name
+    }
+  }
+`
+
+const SEARCH_JOBS = gql`
+  query SearchJobs(
+    $city: City
+    $sponsorOnly: Boolean
+    $minSalary: Int
+    $maxTravelMinutes: Int
+    $originTownId: ID
+  ) {
+    jobs(
+      city: $city
+      sponsorOnly: $sponsorOnly
+      minSalary: $minSalary
+      maxTravelMinutes: $maxTravelMinutes
+      originTownId: $originTownId
+    ) {
+      job {
+        id
+        title
+        salaryMin
+        salaryMax
+        techStack
+        isHybrid
+        officeDaysPerWeek
+        jobUrl
+        postedAt
+      }
+      company {
+        id
+        name
+        isLicensedSponsor
+        licenseType
+      }
+      commute {
+        id
+        durationMinutes
+        anytimeReturnCost
+        flexiSeasonCost
+        monthlyPassCost
+      }
+      monthlyCommuteCost
+    }
+  }
+`
+
+const CITIES = ['LONDON', 'BIRMINGHAM'] as const
+const MAX_TRAVEL_OPTIONS = [30, 45, 60, 90, 120]
+
+interface Props {
+  onResults: (data: { jobs: unknown[] } | null, loading: boolean) => void
+}
+
+export function SearchPanel({ onResults }: Props) {
+  const { data: townsData } = useQuery(GET_COMMUTER_TOWNS)
+  const [searchJobs] = useLazyQuery(SEARCH_JOBS, {
+    onCompleted: (data) => onResults(data, false),
+    onError: () => onResults(null, false),
+  })
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const form = e.currentTarget
+    const fd = new FormData(form)
+
+    const originTownId = fd.get('originTownId') as string | null
+    const city = fd.get('city') as string | null
+    const maxTravelMinutes = fd.get('maxTravelMinutes') as string | null
+    const minSalary = fd.get('minSalary') as string | null
+    const sponsorOnly = (form.querySelector('#sponsorOnly') as HTMLInputElement)?.checked ?? false
+
+    onResults(null, true)
+    searchJobs({
+      variables: {
+        originTownId: originTownId || undefined,
+        city: city || undefined,
+        maxTravelMinutes: maxTravelMinutes ? parseInt(maxTravelMinutes, 10) : undefined,
+        minSalary: minSalary ? parseInt(minSalary, 10) : undefined,
+        sponsorOnly,
+      },
+    })
+  }
+
+  const towns: { id: string; name: string }[] = townsData?.commuterTowns ?? []
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-wrap gap-4 p-4 bg-white dark:bg-slate-900 rounded-xl shadow"
+    >
+      <div className="flex flex-col gap-1">
+        <label htmlFor="originTown" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+          Origin Town
+        </label>
+        <select
+          id="originTown"
+          name="originTownId"
+          className="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-sm"
+        >
+          <option value="">Any</option>
+          {towns.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="city" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+          City
+        </label>
+        <select
+          id="city"
+          name="city"
+          className="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-sm"
+        >
+          <option value="">Any</option>
+          {CITIES.map((c) => (
+            <option key={c} value={c}>
+              {c.charAt(0) + c.slice(1).toLowerCase()}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="maxTravel" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+          Max Travel (min)
+        </label>
+        <select
+          id="maxTravel"
+          name="maxTravelMinutes"
+          className="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-sm"
+        >
+          <option value="">Any</option>
+          {MAX_TRAVEL_OPTIONS.map((m) => (
+            <option key={m} value={m}>
+              {m} min
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="minSalary" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+          Min Salary (£)
+        </label>
+        <input
+          id="minSalary"
+          name="minSalary"
+          type="number"
+          defaultValue={41700}
+          className="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-sm w-32"
+        />
+      </div>
+
+      <div className="flex items-end gap-2">
+        <label htmlFor="sponsorOnly" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+          Visa Sponsorship Only
+        </label>
+        <input
+          id="sponsorOnly"
+          name="sponsorOnly"
+          type="checkbox"
+          className="h-4 w-4 rounded border-slate-300"
+        />
+      </div>
+
+      <div className="flex items-end">
+        <button
+          type="submit"
+          className="rounded-lg bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors"
+        >
+          Search
+        </button>
+      </div>
+    </form>
+  )
+}
