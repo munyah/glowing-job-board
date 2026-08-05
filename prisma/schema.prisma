@@ -1,0 +1,72 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum City {
+  LONDON
+  BIRMINGHAM
+}
+
+model TechHub {
+  id        String         @id @default(uuid())
+  name      String
+  city      City
+  lat       Float?
+  lng       Float?
+  companies Company[]
+  commutes  CommuteRoute[] @relation("DestinationHub")
+}
+
+model Company {
+  id                String   @id @default(uuid())
+  name              String   @unique
+  industry          String?
+  isLicensedSponsor Boolean  @default(false)
+  licenseType       String?
+  techHubId         String
+  techHub           TechHub  @relation(fields: [techHubId], references: [id])
+  jobs              Job[]
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([name])
+}
+
+model Job {
+  id                String   @id @default(uuid())
+  title             String
+  companyId         String
+  company           Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  salaryMin         Int?
+  salaryMax         Int?
+  techStack         String[]
+  isHybrid          Boolean  @default(true)
+  officeDaysPerWeek Int      @default(2)
+  jobUrl            String   @unique
+  postedAt          DateTime @default(now())
+
+  @@index([salaryMin])
+}
+
+model CommuterTown {
+  id             String         @id @default(uuid())
+  name           String         @unique
+  closestStation String
+  routes         CommuteRoute[] @relation("OriginTown")
+}
+
+model CommuteRoute {
+  id                String       @id @default(uuid())
+  originTownId      String
+  originTown        CommuterTown @relation("OriginTown", fields: [originTownId], references: [id], onDelete: Cascade)
+  destinationHubId  String
+  destinationHub    TechHub      @relation("DestinationHub", fields: [destinationHubId], references: [id], onDelete: Cascade)
+  durationMinutes   Int
+  anytimeReturnCost Float
+  flexiSeasonCost   Float?
+  monthlyPassCost   Float?
+}
