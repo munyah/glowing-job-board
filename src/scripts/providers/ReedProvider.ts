@@ -33,7 +33,10 @@ export class ReedProvider implements JobBoardProvider {
       },
     })
 
-    if (!response.ok) return []
+    if (!response.ok) {
+      console.warn(`[Reed] ${city} returned ${response.status} — skipping`)
+      return []
+    }
 
     const data: ReedResponse = await response.json()
     const results = data.results ?? []

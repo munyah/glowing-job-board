@@ -32,7 +32,10 @@ export class AdzunaProvider implements JobBoardProvider {
         `&where=${encodeURIComponent(city)}&category=it-jobs&results_per_page=50`
 
       const response = await fetch(url)
-      if (!response.ok) break
+      if (!response.ok) {
+        console.warn(`[Adzuna] page ${page} returned ${response.status} — stopping pagination`)
+        break
+      }
 
       const data: AdzunaResponse = await response.json()
       if (!data.results || data.results.length === 0) break

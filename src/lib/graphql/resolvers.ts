@@ -1,5 +1,5 @@
 import { calculateMonthlyCommuteCost } from '@/lib/monthlyCommuteCost'
-import { PrismaClient } from '@prisma/client'
+import { City, PrismaClient } from '@prisma/client'
 
 interface GraphQLContext {
   prisma: PrismaClient
@@ -10,7 +10,7 @@ export const resolvers = {
     async jobs(
       _: unknown,
       args: {
-        city?: string
+        city?: City
         sponsorOnly?: boolean
         minSalary?: number
         maxTravelMinutes?: number
@@ -57,7 +57,7 @@ export const resolvers = {
             : null
           return { job, company: job.company, commute, monthlyCommuteCost }
         })
-        .filter(Boolean)
+        .filter((x): x is NonNullable<typeof x> => x !== null)
     },
 
     async commuterTowns(_: unknown, __: unknown, ctx: GraphQLContext) {

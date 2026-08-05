@@ -60,19 +60,23 @@ const SEARCH_JOBS = gql`
 const CITIES = ['LONDON', 'BIRMINGHAM'] as const
 const MAX_TRAVEL_OPTIONS = [30, 45, 60, 90, 120]
 
+interface CommuterTown { id: string; name: string; closestStation: string }
+interface JobResultData { jobs: unknown[] }
+
 interface Props {
   onResults: (data: { jobs: unknown[] } | null, loading: boolean) => void
 }
 
 export function SearchPanel({ onResults }: Props) {
-  const { data: townsData } = useQuery(GET_COMMUTER_TOWNS)
-  const [searchJobs, { data: jobsData, loading: jobsLoading, error: jobsError }] = useLazyQuery(SEARCH_JOBS)
+  const { data: townsData } = useQuery<{ commuterTowns: CommuterTown[] }>(GET_COMMUTER_TOWNS)
+  const [searchJobs, { data: jobsData, loading: jobsLoading, error: jobsError }] =
+    useLazyQuery<JobResultData>(SEARCH_JOBS)
 
   // Propagate query state changes to parent via effect (Apollo v4 removed onCompleted/onError from useLazyQuery)
   useEffect(() => {
     if (jobsLoading) return
     if (jobsData !== undefined) {
-      onResults(jobsData, false)
+      onResults(jobsData as { jobs: unknown[] }, false)
     } else if (jobsError) {
       onResults(null, false)
     }
@@ -101,7 +105,7 @@ export function SearchPanel({ onResults }: Props) {
     })
   }
 
-  const towns: { id: string; name: string }[] = townsData?.commuterTowns ?? []
+  const towns: CommuterTown[] = townsData?.commuterTowns ?? []
 
   return (
     <form

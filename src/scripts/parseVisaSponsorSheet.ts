@@ -7,6 +7,7 @@ export async function parseVisaSponsorSheet(url: string): Promise<Set<string>> {
 
   const buffer = await response.arrayBuffer()
   const workbook = XLSX.read(buffer, { type: 'array' })
+  if (!workbook.SheetNames.length) throw new Error('Workbook has no sheets')
   const sheet = workbook.Sheets[workbook.SheetNames[0]]
   const rows = XLSX.utils.sheet_to_json<Record<string, string>>(sheet)
 
