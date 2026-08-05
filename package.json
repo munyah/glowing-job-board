@@ -6,21 +6,44 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:e2e": "playwright test",
+    "sync": "npx tsx src/scripts/syncJobs.ts",
+    "seed": "npx tsx src/scripts/seed.ts"
   },
   "dependencies": {
+    "@apollo/client": "^4.2.10",
+    "@graphql-tools/schema": "^10.0.38",
+    "@prisma/client": "^7.9.1",
+    "graphql": "^16.14.2",
+    "graphql-yoga": "^5.21.2",
     "next": "16.3.0",
+    "next-themes": "^0.4.6",
+    "prisma": "^7.9.1",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.62.1",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "^7.0.0",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.3",
+    "@types/jest": "^30.0.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
+    "jest": "^30.4.2",
+    "jest-environment-jsdom": "^30.4.1",
     "tailwindcss": "^4",
+    "ts-jest": "^29.4.12",
+    "tsx": "^4.23.7",
     "typescript": "^5"
   }
 }
