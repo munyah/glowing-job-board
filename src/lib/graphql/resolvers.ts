@@ -17,10 +17,12 @@ export const resolvers = {
         originTownId?: string
         page?: number
         pageSize?: number
+        sortOrder?: 'ASC' | 'DESC'
       },
       ctx: GraphQLContext,
     ) {
-      const { city, sponsorOnly, minSalary, maxTravelMinutes, originTownId } = args
+
+      const { city, sponsorOnly, minSalary, maxTravelMinutes, originTownId, sortOrder } = args
       const page = Math.max(1, args.page ?? 1)
       const pageSize = Math.min(100, Math.max(1, args.pageSize ?? 21))
       const skip = (page - 1) * pageSize
@@ -40,7 +42,7 @@ export const resolvers = {
           include: { company: { include: { techHub: true } } },
           skip,
           take: pageSize,
-          orderBy: { postedAt: 'desc' },
+          orderBy: { postedAt: sortOrder === 'ASC' ? 'asc' : 'desc' },
         }),
       ])
 

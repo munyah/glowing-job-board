@@ -107,6 +107,39 @@ describe('jobs resolver', () => {
       expect.objectContaining({ skip: 20, take: 10 }),
     )
   })
+
+  it('defaults to descending postedAt order when sortOrder is not provided', async () => {
+    mockPrisma.job.findMany.mockResolvedValue([])
+    mockPrisma.commuteRoute.findMany.mockResolvedValue([])
+
+    await (resolvers.Query.jobs as Function)(null, {}, ctx)
+
+    expect(mockPrisma.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy: { postedAt: 'desc' } }),
+    )
+  })
+
+  it('sorts descending when sortOrder is DESC', async () => {
+    mockPrisma.job.findMany.mockResolvedValue([])
+    mockPrisma.commuteRoute.findMany.mockResolvedValue([])
+
+    await (resolvers.Query.jobs as Function)(null, { sortOrder: 'DESC' }, ctx)
+
+    expect(mockPrisma.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy: { postedAt: 'desc' } }),
+    )
+  })
+
+  it('sorts ascending when sortOrder is ASC', async () => {
+    mockPrisma.job.findMany.mockResolvedValue([])
+    mockPrisma.commuteRoute.findMany.mockResolvedValue([])
+
+    await (resolvers.Query.jobs as Function)(null, { sortOrder: 'ASC' }, ctx)
+
+    expect(mockPrisma.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy: { postedAt: 'asc' } }),
+    )
+  })
 })
 
 describe('commuterTowns resolver', () => {
