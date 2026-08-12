@@ -4,7 +4,7 @@ import { ThemeProvider } from "next-themes";
 import { ApolloClientProvider } from "@/providers/ApolloProvider";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "UK Tech Route",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50`}>
+      <body className={`${inter.variable} font-sans bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <ApolloClientProvider>
             {children}
