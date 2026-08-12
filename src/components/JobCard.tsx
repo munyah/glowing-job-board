@@ -43,6 +43,23 @@ function formatSalary(min: number | null, max: number | null): string | null {
   return `up to ${fmt(max!)}`
 }
 
+export function formatRelativeDate(postedAt: string, now: Date = new Date()): string {
+  const posted = new Date(postedAt)
+  if (Number.isNaN(posted.getTime())) return 'Posted date unknown'
+
+  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
+  const dayDiff = Math.round(
+    (startOfDay(now).getTime() - startOfDay(posted).getTime()) / (1000 * 60 * 60 * 24),
+  )
+
+  if (dayDiff <= 0) return 'Posted today'
+  if (dayDiff === 1) return 'Posted yesterday'
+  if (dayDiff < 30) return `Posted ${dayDiff} days ago`
+
+  const formatted = posted.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  return `Posted on ${formatted}`
+}
+
 export function JobCard({ job, company, commute, monthlyCommuteCost }: Props) {
   const salary = formatSalary(job.salaryMin, job.salaryMax)
 
@@ -57,6 +74,7 @@ export function JobCard({ job, company, commute, monthlyCommuteCost }: Props) {
             {job.title}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">{company.name}</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500">{formatRelativeDate(job.postedAt)}</p>
         </div>
         {company.isLicensedSponsor && (
           <span
