@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gql } from '@apollo/client'
 import { useQuery, useLazyQuery } from '@apollo/client/react'
+import { Search } from 'lucide-react'
 
 const GET_COMMUTER_TOWNS = gql`
   query GetCommuterTowns {
@@ -148,10 +149,10 @@ export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-wrap gap-4 p-4 bg-white dark:bg-slate-900 rounded-xl shadow"
+      className="flex flex-wrap items-end gap-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4"
     >
       <div className="hidden flex-col gap-1">
-        <label htmlFor="originTown" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <label htmlFor="originTown" className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           Origin Town
         </label>
         <select
@@ -169,13 +170,13 @@ export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="city" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <label htmlFor="city" className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           City
         </label>
         <select
           id="city"
           name="city"
-          className="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-sm"
+          className="h-9 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/40 focus:border-blue-600"
         >
           <option value="">Any</option>
           {CITIES.map((c) => (
@@ -187,14 +188,14 @@ export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="sortOrder" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <label htmlFor="sortOrder" className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           Sort by Date
         </label>
         <select
           id="sortOrder"
           name="sortOrder"
           defaultValue="DESC"
-          className="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-sm"
+          className="h-9 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/40 focus:border-blue-600"
         >
           <option value="DESC">Newest first</option>
           <option value="ASC">Oldest first</option>
@@ -202,7 +203,7 @@ export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
       </div>
 
       <div className="hidden flex-col gap-1">
-        <label htmlFor="maxTravel" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <label htmlFor="maxTravel" className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           Max Travel (min)
         </label>
         <select
@@ -220,7 +221,7 @@ export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="minSalary" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <label htmlFor="minSalary" className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
           Min Salary (£)
         </label>
         <input
@@ -228,7 +229,7 @@ export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
           name="minSalary"
           type="number"
           defaultValue={41700}
-          className="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-sm w-32"
+          className="h-9 w-32 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600/40 focus:border-blue-600"
         />
       </div>
 
@@ -241,15 +242,16 @@ export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
           name="sponsorOnly"
           type="checkbox"
           defaultChecked
-          className="h-4 w-4 rounded border-slate-300"
+          className="h-4 w-4 rounded border-slate-300 accent-blue-700"
         />
       </div>
 
       <div className="flex items-end">
         <button
           type="submit"
-          className="rounded-lg bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors"
+          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 transition-colors"
         >
+          <Search className="h-4 w-4" />
           Search
         </button>
       </div>
