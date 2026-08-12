@@ -1,4 +1,4 @@
-import { JobBoardProvider, NormalizedJob, extractTechStack } from './types'
+import { extractTechStack, JobBoardProvider, NormalizedJob } from './types'
 
 interface AdzunaResult {
   title: string
@@ -29,11 +29,11 @@ export class AdzunaProvider implements JobBoardProvider {
     const oneMonthAgo = new Date()
     oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1)
 
-    for (let page = 1; page <= 5; page++) {
+    for (let page = 1; page <= 10; page++) {
       const url =
         `https://api.adzuna.com/v1/api/jobs/gb/search/${page}` +
         `?app_id=${this.appId}&app_key=${this.apiKey}` +
-        `&where=${encodeURIComponent(city)}&category=it-jobs&results_per_page=50&max_days_old=31&sort_by=date&sort_dir=down`
+        `&where=${encodeURIComponent(city)}&category=it-jobs&results_per_page=50&max_days_old=31`
 
       const response = await fetch(url, {
         headers: {
@@ -51,6 +51,7 @@ export class AdzunaProvider implements JobBoardProvider {
       for (const result of data.results) {
         if (result.created && new Date(result.created) < oneMonthAgo) continue
 
+        // console.log(' check ', result.redirect_url)
         jobs.push({
           title: result.title,
           companyName: result.company.display_name,
