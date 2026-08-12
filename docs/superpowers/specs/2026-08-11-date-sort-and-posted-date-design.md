@@ -60,7 +60,8 @@ No changes to `JobGrid` — pagination already re-runs through `currentVarsRef`,
   - `"Posted today"` — same calendar day
   - `"Posted yesterday"` — 1 day ago
   - `"Posted N days ago"` — 2–29 days ago
-  - `"Posted on D MMM YYYY"` (e.g. "Posted on 11 Aug 2026") — 30+ days ago, or unparseable input
+  - `"Posted on D MMM YYYY"` (e.g. "Posted on 11 Aug 2026") — 30+ days ago
+  - `"Posted date unknown"` — unparseable input (see §6)
 - Rendered as a `<p className="text-xs text-slate-400 dark:text-slate-500">` directly under the existing company-name line (before the tech stack chips), so it reads as part of the card header without competing visually with salary.
 
 ---
