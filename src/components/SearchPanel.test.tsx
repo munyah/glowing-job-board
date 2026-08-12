@@ -58,6 +58,34 @@ describe('SearchPanel', () => {
     expect(input.value).toBe('41700')
   })
 
+  it('renders sort order select defaulted to newest first', () => {
+    render(<SearchPanel onResults={onResults} />)
+    const select = screen.getByRole('combobox', { name: /sort/i }) as HTMLSelectElement
+    expect(select).toBeInTheDocument()
+    expect(select.value).toBe('DESC')
+  })
+
+  it('submit includes sortOrder in query variables', () => {
+    render(<SearchPanel onResults={onResults} />)
+    fireEvent.click(screen.getByRole('button', { name: /search/i }))
+    expect(mockSearch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: expect.objectContaining({ sortOrder: 'DESC' }),
+      }),
+    )
+  })
+
+  it('submit sends sortOrder ASC when oldest first is selected', () => {
+    render(<SearchPanel onResults={onResults} />)
+    fireEvent.change(screen.getByRole('combobox', { name: /sort/i }), { target: { value: 'ASC' } })
+    fireEvent.click(screen.getByRole('button', { name: /search/i }))
+    expect(mockSearch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: expect.objectContaining({ sortOrder: 'ASC' }),
+      }),
+    )
+  })
+
   it('submit calls search query', () => {
     render(<SearchPanel onResults={onResults} />)
     fireEvent.click(screen.getByRole('button', { name: /search/i }))
