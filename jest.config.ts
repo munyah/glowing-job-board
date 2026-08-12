@@ -1,3 +1,9 @@
+// Pinned before nextJest/jsdom initialize so worker processes inherit a
+// fixed timezone from the start (mutating process.env.TZ later, e.g. in
+// jest.setup.ts, does not reliably re-flow into an already-initialized
+// jsdom Realm's cached timezone).
+process.env.TZ = 'UTC'
+
 import type { Config } from 'jest'
 import nextJest from 'next/jest.js'
 

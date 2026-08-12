@@ -142,6 +142,19 @@ describe('jobs resolver', () => {
   })
 })
 
+describe('Job.postedAt resolver', () => {
+  it('serializes a Date to an ISO string', () => {
+    const date = new Date('2026-08-01T09:00:00.000Z')
+    const result = (resolvers.Job.postedAt as (job: { postedAt: Date }) => string)({ postedAt: date })
+    expect(result).toBe('2026-08-01T09:00:00.000Z')
+  })
+
+  it('passes through a value that is already a string', () => {
+    const result = (resolvers.Job.postedAt as (job: { postedAt: string }) => string)({ postedAt: '2026-08-01T09:00:00.000Z' })
+    expect(result).toBe('2026-08-01T09:00:00.000Z')
+  })
+})
+
 describe('commuterTowns resolver', () => {
   it('returns all commuter towns', async () => {
     const towns = [{ id: 't1', name: 'Reading', closestStation: 'Reading' }]

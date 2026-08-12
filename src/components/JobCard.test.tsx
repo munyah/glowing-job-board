@@ -141,14 +141,19 @@ describe('JobCard', () => {
   })
 
   it('shows the posted date', () => {
-    render(
-      <JobCard
-        job={{ ...baseJob, postedAt: '2026-08-01T09:00:00Z' }}
-        company={baseCompany}
-        commute={null}
-        monthlyCommuteCost={null}
-      />,
-    )
-    expect(screen.getByText(/posted/i)).toBeInTheDocument()
+    jest.useFakeTimers().setSystemTime(new Date('2026-08-11T12:00:00Z'))
+    try {
+      render(
+        <JobCard
+          job={{ ...baseJob, postedAt: '2026-08-01T09:00:00Z' }}
+          company={baseCompany}
+          commute={null}
+          monthlyCommuteCost={null}
+        />,
+      )
+      expect(screen.getByText('Posted 10 days ago')).toBeInTheDocument()
+    } finally {
+      jest.useRealTimers()
+    }
   })
 })

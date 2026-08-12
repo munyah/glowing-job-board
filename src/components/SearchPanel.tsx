@@ -115,7 +115,7 @@ export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
       maxTravelMinutes: maxTravelMinutes ? Number.parseInt(maxTravelMinutes, 10) : undefined,
       minSalary: minSalary ? Number.parseInt(minSalary, 10) : undefined,
       sponsorOnly,
-      sortOrder: sortOrder || 'DESC',
+      sortOrder: sortOrder === 'ASC' ? 'ASC' : 'DESC',
     }, 1) // always reset to page 1 on new search
   }
 
