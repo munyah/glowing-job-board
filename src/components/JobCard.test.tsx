@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { JobCard } from './JobCard'
+import { JobCard, formatRelativeDate } from './JobCard'
 
 const baseJob = {
   id: '1',
@@ -27,6 +27,30 @@ const baseCommute = {
   flexiSeasonCost: 4200,
   monthlyPassCost: 3800,
 }
+
+describe('formatRelativeDate', () => {
+  const now = new Date('2026-08-11T12:00:00Z')
+
+  it('returns "Posted today" for the same calendar day', () => {
+    expect(formatRelativeDate('2026-08-11T09:00:00Z', now)).toBe('Posted today')
+  })
+
+  it('returns "Posted yesterday" for 1 day ago', () => {
+    expect(formatRelativeDate('2026-08-10T09:00:00Z', now)).toBe('Posted yesterday')
+  })
+
+  it('returns "Posted N days ago" for 2-29 days ago', () => {
+    expect(formatRelativeDate('2026-08-01T09:00:00Z', now)).toBe('Posted 10 days ago')
+  })
+
+  it('returns an absolute date for 30+ days ago', () => {
+    expect(formatRelativeDate('2026-06-01T09:00:00Z', now)).toBe('Posted on 1 Jun 2026')
+  })
+
+  it('returns "Posted date unknown" for an unparseable date', () => {
+    expect(formatRelativeDate('not-a-date', now)).toBe('Posted date unknown')
+  })
+})
 
 describe('JobCard', () => {
   it('renders title and company name', () => {
@@ -114,5 +138,22 @@ describe('JobCard', () => {
       />,
     )
     expect(screen.queryByText(/\/ mo/i)).not.toBeInTheDocument()
+  })
+
+  it('shows the posted date', () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-08-11T12:00:00Z'))
+    try {
+      render(
+        <JobCard
+          job={{ ...baseJob, postedAt: '2026-08-01T09:00:00Z' }}
+          company={baseCompany}
+          commute={null}
+          monthlyCommuteCost={null}
+        />,
+      )
+      expect(screen.getByText('Posted 10 days ago')).toBeInTheDocument()
+    } finally {
+      jest.useRealTimers()
+    }
   })
 })

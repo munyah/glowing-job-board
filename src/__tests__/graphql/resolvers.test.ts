@@ -107,6 +107,52 @@ describe('jobs resolver', () => {
       expect.objectContaining({ skip: 20, take: 10 }),
     )
   })
+
+  it('defaults to descending postedAt order when sortOrder is not provided', async () => {
+    mockPrisma.job.findMany.mockResolvedValue([])
+    mockPrisma.commuteRoute.findMany.mockResolvedValue([])
+
+    await (resolvers.Query.jobs as Function)(null, {}, ctx)
+
+    expect(mockPrisma.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy: { postedAt: 'desc' } }),
+    )
+  })
+
+  it('sorts descending when sortOrder is DESC', async () => {
+    mockPrisma.job.findMany.mockResolvedValue([])
+    mockPrisma.commuteRoute.findMany.mockResolvedValue([])
+
+    await (resolvers.Query.jobs as Function)(null, { sortOrder: 'DESC' }, ctx)
+
+    expect(mockPrisma.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy: { postedAt: 'desc' } }),
+    )
+  })
+
+  it('sorts ascending when sortOrder is ASC', async () => {
+    mockPrisma.job.findMany.mockResolvedValue([])
+    mockPrisma.commuteRoute.findMany.mockResolvedValue([])
+
+    await (resolvers.Query.jobs as Function)(null, { sortOrder: 'ASC' }, ctx)
+
+    expect(mockPrisma.job.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ orderBy: { postedAt: 'asc' } }),
+    )
+  })
+})
+
+describe('Job.postedAt resolver', () => {
+  it('serializes a Date to an ISO string', () => {
+    const date = new Date('2026-08-01T09:00:00.000Z')
+    const result = (resolvers.Job.postedAt as (job: { postedAt: Date }) => string)({ postedAt: date })
+    expect(result).toBe('2026-08-01T09:00:00.000Z')
+  })
+
+  it('passes through a value that is already a string', () => {
+    const result = (resolvers.Job.postedAt as (job: { postedAt: string }) => string)({ postedAt: '2026-08-01T09:00:00.000Z' })
+    expect(result).toBe('2026-08-01T09:00:00.000Z')
+  })
 })
 
 describe('commuterTowns resolver', () => {

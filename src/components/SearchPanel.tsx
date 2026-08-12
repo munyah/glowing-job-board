@@ -22,6 +22,7 @@ const SEARCH_JOBS = gql`
     $originTownId: ID
     $page: Int
     $pageSize: Int
+    $sortOrder: SortOrder
   ) {
     jobs(
       city: $city
@@ -31,6 +32,7 @@ const SEARCH_JOBS = gql`
       originTownId: $originTownId
       page: $page
       pageSize: $pageSize
+      sortOrder: $sortOrder
     ) {
       total
       page
@@ -84,7 +86,7 @@ export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
 
   const [page, setPage] = useState(1)
   // Store current filter vars so page changes can re-run with the same filters
-  const currentVarsRef = useRef<Record<string, unknown>>({ sponsorOnly: true, minSalary: 41700 })
+  const currentVarsRef = useRef<Record<string, unknown>>({ sponsorOnly: true, minSalary: 41700, sortOrder: 'DESC' })
 
 
 
@@ -104,6 +106,7 @@ export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
     const city = fd.get('city') as string | null
     const maxTravelMinutes = fd.get('maxTravelMinutes') as string | null
     const minSalary = fd.get('minSalary') as string | null
+    const sortOrder = fd.get('sortOrder') as string | null
     const sponsorOnly = (form.querySelector('#sponsorOnly') as HTMLInputElement)?.checked ?? false
 
     runSearch({
@@ -112,6 +115,7 @@ export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
       maxTravelMinutes: maxTravelMinutes ? Number.parseInt(maxTravelMinutes, 10) : undefined,
       minSalary: minSalary ? Number.parseInt(minSalary, 10) : undefined,
       sponsorOnly,
+      sortOrder: sortOrder === 'ASC' ? 'ASC' : 'DESC',
     }, 1) // always reset to page 1 on new search
   }
 
@@ -179,6 +183,21 @@ export function SearchPanel({ onResults, onPageChange }: Readonly<Props>) {
               {c.charAt(0) + c.slice(1).toLowerCase()}
             </option>
           ))}
+        </select>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="sortOrder" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+          Sort by Date
+        </label>
+        <select
+          id="sortOrder"
+          name="sortOrder"
+          defaultValue="DESC"
+          className="rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-sm"
+        >
+          <option value="DESC">Newest first</option>
+          <option value="ASC">Oldest first</option>
         </select>
       </div>
 

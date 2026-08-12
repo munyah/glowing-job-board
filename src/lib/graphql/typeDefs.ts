@@ -4,6 +4,11 @@ export const typeDefs = /* GraphQL */ `
     BIRMINGHAM
   }
 
+  enum SortOrder {
+    ASC
+    DESC
+  }
+
   type TechHub {
     id: ID!
     name: String!
@@ -69,6 +74,7 @@ export const typeDefs = /* GraphQL */ `
       originTownId: ID
       page: Int
       pageSize: Int
+      sortOrder: SortOrder
     ): JobsPage!
     commuterTowns: [CommuterTown!]!
     techHubs(city: City): [TechHub!]!
