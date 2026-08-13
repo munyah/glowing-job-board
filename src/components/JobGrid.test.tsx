@@ -47,22 +47,22 @@ describe('JobGrid', () => {
     expect(screen.getByText(/47 jobs found/i)).toBeInTheDocument()
   })
 
-  it('shows Prev/Next buttons when more than one page', () => {
+  it('shows Previous/Next buttons when more than one page', () => {
     const pagination = { total: 50, page: 1, pageSize: 20 }
     render(<JobGrid results={[makeJob('1')]} loading={false} searched={true} pagination={pagination} />)
-    expect(screen.getByText(/next/i)).toBeInTheDocument()
-    expect(screen.getByText(/prev/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^next$/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /previous/i })).toBeInTheDocument()
   })
 
-  it('disables Prev on first page and Next on last page', () => {
+  it('disables Previous on first page and Next on last page', () => {
     const firstPage = { total: 40, page: 1, pageSize: 20 }
     const { rerender } = render(<JobGrid results={[makeJob('1')]} loading={false} searched={true} pagination={firstPage} />)
-    expect(screen.getByText(/← prev/i)).toBeDisabled()
-    expect(screen.getByText(/next →/i)).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: /previous/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^next$/i })).not.toBeDisabled()
 
     const lastPage = { total: 40, page: 2, pageSize: 20 }
     rerender(<JobGrid results={[makeJob('1')]} loading={false} searched={true} pagination={lastPage} />)
-    expect(screen.getByText(/next →/i)).toBeDisabled()
-    expect(screen.getByText(/← prev/i)).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: /^next$/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /previous/i })).not.toBeDisabled()
   })
 })

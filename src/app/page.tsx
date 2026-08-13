@@ -56,16 +56,16 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      <header className="sticky top-0 z-10 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-          <h1 className="text-xl font-bold tracking-tight text-indigo-600 dark:text-indigo-400">
+      <header className="sticky top-0 z-10 border-b border-slate-800 bg-slate-900">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
+          <h1 className="text-lg font-bold tracking-tight text-white">
             UK Tech Route
           </h1>
           <ThemeToggle />
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 flex flex-col gap-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 flex flex-col gap-8">
         <SearchPanel
           onResults={handleResults}
           onPageChange={(fn) => { goToPageRef.current = fn }}

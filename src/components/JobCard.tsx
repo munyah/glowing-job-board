@@ -1,5 +1,7 @@
 'use client'
 
+import { ArrowUpRight, ShieldCheck } from 'lucide-react'
+
 interface Job {
   id: string
   title: string
@@ -63,24 +65,23 @@ export function formatRelativeDate(postedAt: string, now: Date = new Date()): st
 export function JobCard({ job, company, commute, monthlyCommuteCost }: Props) {
   const salary = formatSalary(job.salaryMin, job.salaryMax)
 
-  console.debug('job details :: ', job)
-
   return (
-    <article className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-sm flex flex-col gap-3">
+    <article className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-3 transition-[box-shadow,border-color] hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700">
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             {job.title}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{company.name}</p>
-          <p className="text-xs text-slate-400 dark:text-slate-500">{formatRelativeDate(job.postedAt)}</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">{company.name}</p>
+          <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{formatRelativeDate(job.postedAt)}</p>
         </div>
         {company.isLicensedSponsor && (
           <span
             title="This company holds a valid UK Skilled Worker visa sponsor licence"
-            className="inline-flex items-center rounded-full bg-emerald-100 dark:bg-emerald-900 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-200 whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-900 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-200 whitespace-nowrap"
           >
+            <ShieldCheck className="h-3.5 w-3.5" />
             Sponsorship Confirmed
           </span>
         )}
@@ -88,7 +89,7 @@ export function JobCard({ job, company, commute, monthlyCommuteCost }: Props) {
 
       {/* Salary */}
       {salary && (
-        <p className="text-base font-medium text-indigo-600 dark:text-indigo-400">{salary}</p>
+        <p className="text-base font-semibold text-blue-700 dark:text-blue-400">{salary}</p>
       )}
 
       {/* Tech stack chips */}
@@ -97,7 +98,7 @@ export function JobCard({ job, company, commute, monthlyCommuteCost }: Props) {
           {job.techStack.map((tech) => (
             <span
               key={tech}
-              className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs text-slate-700 dark:text-slate-300"
+              className="rounded-md bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs text-slate-700 dark:text-slate-300"
             >
               {tech}
             </span>
@@ -107,17 +108,23 @@ export function JobCard({ job, company, commute, monthlyCommuteCost }: Props) {
 
       {/* Commute block */}
       {commute && monthlyCommuteCost != null && (
-        <div className="rounded-lg bg-slate-50 dark:bg-slate-800 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 flex items-center justify-between">
+        <div className="rounded-md bg-slate-50 dark:bg-slate-800/60 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 flex items-center justify-between">
           <span>{commute.durationMinutes} min commute</span>
-          <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+          <span className="font-semibold text-blue-700 dark:text-blue-400">
             £{monthlyCommuteCost.toFixed(2)} / mo
           </span>
         </div>
       )}
 
       {job.jobUrl && (
-        <a href={job.jobUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+        <a
+          href={job.jobUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
+        >
           View Job
+          <ArrowUpRight className="h-4 w-4" />
         </a>
       )}
 

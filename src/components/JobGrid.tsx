@@ -1,5 +1,6 @@
 'use client'
 
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { JobCard } from './JobCard'
 
 interface JobResult {
@@ -44,14 +45,14 @@ function SkeletonCard() {
   return (
     <div
       data-testid="skeleton-card"
-      className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-sm animate-pulse flex flex-col gap-3"
+      className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 animate-pulse flex flex-col gap-3"
     >
       <div className="h-5 w-3/4 rounded bg-slate-200 dark:bg-slate-700" />
       <div className="h-4 w-1/2 rounded bg-slate-200 dark:bg-slate-700" />
       <div className="h-4 w-1/3 rounded bg-slate-200 dark:bg-slate-700" />
       <div className="flex gap-2">
-        <div className="h-5 w-16 rounded-full bg-slate-200 dark:bg-slate-700" />
-        <div className="h-5 w-16 rounded-full bg-slate-200 dark:bg-slate-700" />
+        <div className="h-5 w-16 rounded-md bg-slate-200 dark:bg-slate-700" />
+        <div className="h-5 w-16 rounded-md bg-slate-200 dark:bg-slate-700" />
       </div>
     </div>
   )
@@ -67,9 +68,10 @@ function Pagination({ pagination, onPageChange }: Readonly<{ pagination: Paginat
       <button
         onClick={() => onPageChange?.(page - 1)}
         disabled={page <= 1}
-        className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        className="inline-flex items-center gap-1 rounded-md border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
       >
-        ← Prev
+        <ChevronLeft className="h-4 w-4" />
+        Previous
       </button>
       <span className="text-sm text-slate-500 dark:text-slate-400">
         Page {page} of {totalPages}
@@ -77,9 +79,10 @@ function Pagination({ pagination, onPageChange }: Readonly<{ pagination: Paginat
       <button
         onClick={() => onPageChange?.(page + 1)}
         disabled={page >= totalPages}
-        className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        className="inline-flex items-center gap-1 rounded-md border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
       >
-        Next →
+        Next
+        <ChevronRight className="h-4 w-4" />
       </button>
     </div>
   )
@@ -88,7 +91,7 @@ function Pagination({ pagination, onPageChange }: Readonly<{ pagination: Paginat
 export function JobGrid({ results, loading, searched, pagination, onPageChange }: Readonly<Props>) {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
           <SkeletonCard key={i} />
         ))}
@@ -113,7 +116,7 @@ export function JobGrid({ results, loading, searched, pagination, onPageChange }
       <p className="text-sm text-slate-500 dark:text-slate-400">
         {total} {total === 1 ? 'job' : 'jobs'} found
       </p>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {results.map((result) => (
           <JobCard
             key={result.job.id}
