@@ -66,7 +66,7 @@ export function JobCard({ job, company, commute, monthlyCommuteCost }: Props) {
   const salary = formatSalary(job.salaryMin, job.salaryMax)
 
   return (
-    <article className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-3 transition-shadow hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700">
+    <article className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col gap-3 transition-[box-shadow,border-color] hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700">
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -74,7 +74,7 @@ export function JobCard({ job, company, commute, monthlyCommuteCost }: Props) {
             {job.title}
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">{company.name}</p>
-          <p className="text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500">{formatRelativeDate(job.postedAt)}</p>
+          <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{formatRelativeDate(job.postedAt)}</p>
         </div>
         {company.isLicensedSponsor && (
           <span
