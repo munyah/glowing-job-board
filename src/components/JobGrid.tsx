@@ -51,8 +51,8 @@ function SkeletonCard() {
       <div className="h-4 w-1/2 rounded bg-slate-200 dark:bg-slate-700" />
       <div className="h-4 w-1/3 rounded bg-slate-200 dark:bg-slate-700" />
       <div className="flex gap-2">
-        <div className="h-5 w-16 rounded-full bg-slate-200 dark:bg-slate-700" />
-        <div className="h-5 w-16 rounded-full bg-slate-200 dark:bg-slate-700" />
+        <div className="h-5 w-16 rounded-md bg-slate-200 dark:bg-slate-700" />
+        <div className="h-5 w-16 rounded-md bg-slate-200 dark:bg-slate-700" />
       </div>
     </div>
   )
