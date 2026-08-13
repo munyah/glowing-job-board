@@ -41,10 +41,11 @@ The site currently reads as a default Next.js/Tailwind starter (`slate`/`indigo`
 ## 4. Component changes
 
 ### `src/app/globals.css`
-- Add CSS custom properties for the accent scale and fix the `--font-sans` → Inter wiring described in §3.
+- Fix the `--font-sans` → Inter wiring described in §3. No separate accent CSS custom properties — the accent scale is applied directly via Tailwind `blue-*` utility classes at each call site (consistent with how `indigo-*` was already used before this redesign), so a token layer would be dead indirection.
+- Add `@custom-variant dark (&:where(.dark, .dark *));` — required for Tailwind v4 to key `dark:` utilities off `next-themes`' `class="dark"` toggle instead of defaulting to `prefers-color-scheme`. (Discovered during implementation: this was a pre-existing gap that predates this redesign — the theme toggle never visibly changed colors before this fix.)
 
 ### `src/app/layout.tsx`
-- Load `Inter` with `variable: '--font-inter'`, apply to `<html>`/`<body>`, keep `next-themes` setup as-is.
+- Load `Inter` with `variable: '--font-inter'` applied to `<html>` (Tailwind's preflight resolves the font-family variable at `<html>` scope), `font-sans` utility applied on `<body>` alongside the existing background/text classes.
 
 ### `src/app/page.tsx` (header)
 - Header becomes a solid `slate-900` bar (not translucent/blurred, not theme-adaptive), taller padding, wordmark styled per §3, `ThemeToggle` recolored to sit on a permanently dark bar.
