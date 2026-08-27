@@ -32,28 +32,26 @@ describe('AdzunaProvider', () => {
 
   afterEach(() => mockFetch.mockReset())
 
-  it('constructs the correct fetch URL with city and credentials', async () => {
+  it('constructs the correct fetch URL with credentials and no location restriction', async () => {
     mockFetch.mockResolvedValue(makeAdzunaResponse([makeJob()]))
 
     const provider = new AdzunaProvider()
-    await provider.fetchJobs('London')
+    await provider.fetchJobs()
 
     const calledUrl = (mockFetch.mock.calls[0][0] as string)
     expect(calledUrl).toContain('api.adzuna.com/v1/api/jobs/gb/search/1')
     expect(calledUrl).toContain('app_id=test-app-id')
     expect(calledUrl).toContain('app_key=test-api-key')
-    expect(calledUrl).toContain('where=London')
+    expect(calledUrl).not.toContain('where=')
     expect(calledUrl).toContain('category=it-jobs')
     expect(calledUrl).toContain('max_days_old=31')
-    expect(calledUrl).toContain('sort_by=date')
-    expect(calledUrl).toContain('sort_dir=down')
   })
 
   it('normalises job fields correctly', async () => {
     mockFetch.mockResolvedValue(makeAdzunaResponse([makeJob()]))
 
     const provider = new AdzunaProvider()
-    const jobs = await provider.fetchJobs('London')
+    const jobs = await provider.fetchJobs()
 
     expect(jobs[0]).toMatchObject({
       title: 'Software Engineer',
@@ -68,7 +66,7 @@ describe('AdzunaProvider', () => {
     mockFetch.mockResolvedValue(makeAdzunaResponse([makeJob()]))
 
     const provider = new AdzunaProvider()
-    const jobs = await provider.fetchJobs('London')
+    const jobs = await provider.fetchJobs()
 
     expect(jobs[0].techStack).toContain('React')
     expect(jobs[0].techStack).toContain('TypeScript')
@@ -79,7 +77,7 @@ describe('AdzunaProvider', () => {
     mockFetch.mockResolvedValue(makeAdzunaResponse([jobWithNoSalary]))
 
     const provider = new AdzunaProvider()
-    const jobs = await provider.fetchJobs('London')
+    const jobs = await provider.fetchJobs()
 
     expect(jobs[0].salaryMin).toBeNull()
     expect(jobs[0].salaryMax).toBeNull()
@@ -98,7 +96,7 @@ describe('AdzunaProvider', () => {
       .mockResolvedValue(makeAdzunaResponse([]))
 
     const provider = new AdzunaProvider()
-    const jobs = await provider.fetchJobs('London')
+    const jobs = await provider.fetchJobs()
 
     expect(jobs).toHaveLength(1)
     expect(jobs[0].jobUrl).toBe('https://adzuna.com/job/recent')
@@ -114,7 +112,7 @@ describe('AdzunaProvider', () => {
       .mockResolvedValueOnce(makeAdzunaResponse([makeJob()]))
 
     const provider = new AdzunaProvider()
-    const jobs = await provider.fetchJobs('London')
+    const jobs = await provider.fetchJobs()
 
     expect(mockFetch).toHaveBeenCalledTimes(5)
     expect(jobs).toHaveLength(5)

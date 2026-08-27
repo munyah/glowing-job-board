@@ -14,8 +14,8 @@ export default handler
 
 export const config: Config = {
   schedule: '@daily',
-  // Plain scheduled functions cap out at 30s; syncing two providers across
-  // two cities can run well past that, so this runs as a background
-  // function instead (up to 15 minutes, no return value/response).
+  // Plain scheduled functions cap out at 30s; syncing two providers UK-wide
+  // can run well past that, so this runs as a background function instead
+  // (up to 15 minutes, no return value/response).
   background: true,
 }

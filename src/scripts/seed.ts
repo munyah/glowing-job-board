@@ -12,6 +12,13 @@ const techHubs = [
   { name: 'Canary Wharf', city: City.LONDON, lat: 51.5054, lng: -0.0235 },
   { name: 'White City', city: City.LONDON, lat: 51.5117, lng: -0.2259 },
   { name: 'Birmingham City Centre', city: City.BIRMINGHAM, lat: 52.4796, lng: -1.9026 },
+  { name: 'Manchester City Centre', city: City.MANCHESTER, lat: 53.4808, lng: -2.2426 },
+  { name: 'Leeds City Centre', city: City.LEEDS, lat: 53.8008, lng: -1.5491 },
+  { name: 'Bristol City Centre', city: City.BRISTOL, lat: 51.4545, lng: -2.5879 },
+  { name: 'Edinburgh City Centre', city: City.EDINBURGH, lat: 55.9533, lng: -3.1883 },
+  // Catch-all for jobs synced from outside the named cities above — see
+  // runJobSync.ts and the City.OTHER comment in prisma/schema.prisma.
+  { name: 'Other / UK-wide', city: City.OTHER, lat: null, lng: null },
 ]
 
 const commuterTowns = [
@@ -47,7 +54,13 @@ const routes: RouteInput[] = [
 
 async function main() {
   console.log('Seeding tech hubs...')
-  await prisma.techHub.createMany({ data: techHubs, skipDuplicates: true })
+  for (const hub of techHubs) {
+    await prisma.techHub.upsert({
+      where: { name: hub.name },
+      update: {},
+      create: hub,
+    })
+  }
 
   const hubRecords = await prisma.techHub.findMany()
   const hubByName = new Map(hubRecords.map(h => [h.name, h]))

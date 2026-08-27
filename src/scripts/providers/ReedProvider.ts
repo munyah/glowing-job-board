@@ -3,6 +3,7 @@ import { extractTechStack, JobBoardProvider, NormalizedJob } from './types'
 interface ReedJob {
   jobTitle: string
   employerName: string
+  locationName: string
   minimumSalary?: number | null
   maximumSalary?: number | null
   jobUrl: string
@@ -20,10 +21,10 @@ export class ReedProvider implements JobBoardProvider {
     this.apiKey = process.env.REED_API_KEY ?? ''
   }
 
-  async fetchJobs(city: string): Promise<NormalizedJob[]> {
+  async fetchJobs(): Promise<NormalizedJob[]> {
     const url =
       `https://www.reed.co.uk/api/1.0/search` +
-      `?keywords=software+engineer+developer&locationName=${encodeURIComponent(city)}&resultsToTake=100`
+      `?keywords=software+engineer+developer&resultsToTake=100`
 
     const authHeader = 'Basic ' + Buffer.from(this.apiKey + ':').toString('base64')
 
@@ -34,7 +35,7 @@ export class ReedProvider implements JobBoardProvider {
     })
 
     if (!response.ok) {
-      console.warn(`[Reed] ${city} returned ${response.status} — skipping`)
+      console.warn(`[Reed] search returned ${response.status} — skipping`)
       return []
     }
 
@@ -44,7 +45,7 @@ export class ReedProvider implements JobBoardProvider {
     return results.map(job => ({
       title: job.jobTitle,
       companyName: job.employerName,
-      companyLocation: '',
+      companyLocation: job.locationName ?? '',
       salaryMin: job.minimumSalary ?? null,
       salaryMax: job.maximumSalary ?? null,
       jobUrl: job.jobUrl,
