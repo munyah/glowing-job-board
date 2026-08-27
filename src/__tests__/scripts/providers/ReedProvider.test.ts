@@ -14,6 +14,7 @@ function makeJob(overrides: object = {}) {
   return {
     jobTitle: 'Senior Developer',
     employerName: 'Tech Co',
+    locationName: 'London',
     minimumSalary: 60000,
     maximumSalary: 90000,
     jobUrl: 'https://www.reed.co.uk/jobs/123',
@@ -33,7 +34,7 @@ describe('ReedProvider', () => {
     mockFetch.mockResolvedValue(makeReedResponse([makeJob()]))
 
     const provider = new ReedProvider()
-    await provider.fetchJobs('London')
+    await provider.fetchJobs()
 
     const callArgs = mockFetch.mock.calls[0]
     const options = callArgs[1] as RequestInit
@@ -41,26 +42,27 @@ describe('ReedProvider', () => {
     expect((options.headers as Record<string, string>).Authorization).toBe(expectedAuth)
   })
 
-  it('includes locationName in the URL', async () => {
+  it('searches UK-wide with no locationName restriction', async () => {
     mockFetch.mockResolvedValue(makeReedResponse([makeJob()]))
 
     const provider = new ReedProvider()
-    await provider.fetchJobs('Birmingham')
+    await provider.fetchJobs()
 
     const calledUrl = (mockFetch.mock.calls[0][0] as string)
     expect(calledUrl).toContain('reed.co.uk/api/1.0/search')
-    expect(calledUrl).toContain('locationName=Birmingham')
+    expect(calledUrl).not.toContain('locationName=')
   })
 
   it('normalises job fields to the expected shape', async () => {
     mockFetch.mockResolvedValue(makeReedResponse([makeJob()]))
 
     const provider = new ReedProvider()
-    const jobs = await provider.fetchJobs('London')
+    const jobs = await provider.fetchJobs()
 
     expect(jobs[0]).toMatchObject({
       title: 'Senior Developer',
       companyName: 'Tech Co',
+      companyLocation: 'London',
       salaryMin: 60000,
       salaryMax: 90000,
       jobUrl: 'https://www.reed.co.uk/jobs/123',
@@ -71,7 +73,7 @@ describe('ReedProvider', () => {
     mockFetch.mockResolvedValue(makeReedResponse([makeJob()]))
 
     const provider = new ReedProvider()
-    const jobs = await provider.fetchJobs('London')
+    const jobs = await provider.fetchJobs()
 
     expect(jobs[0].techStack).toContain('React')
     expect(jobs[0].techStack).toContain('TypeScript')

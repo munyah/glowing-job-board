@@ -2,6 +2,11 @@ export const typeDefs = /* GraphQL */ `
   enum City {
     LONDON
     BIRMINGHAM
+    MANCHESTER
+    LEEDS
+    BRISTOL
+    EDINBURGH
+    OTHER
   }
 
   enum SortOrder {

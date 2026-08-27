@@ -24,7 +24,7 @@ export class AdzunaProvider implements JobBoardProvider {
     this.apiKey = process.env.ADZUNA_API_KEY ?? ''
   }
 
-  async fetchJobs(city: string): Promise<NormalizedJob[]> {
+  async fetchJobs(): Promise<NormalizedJob[]> {
     const jobs: NormalizedJob[] = []
     const oneMonthAgo = new Date()
     oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1)
@@ -33,7 +33,7 @@ export class AdzunaProvider implements JobBoardProvider {
       const url =
         `https://api.adzuna.com/v1/api/jobs/gb/search/${page}` +
         `?app_id=${this.appId}&app_key=${this.apiKey}` +
-        `&where=${encodeURIComponent(city)}&category=it-jobs&results_per_page=50&max_days_old=31`
+        `&category=it-jobs&results_per_page=50&max_days_old=31`
 
       const response = await fetch(url, {
         headers: {

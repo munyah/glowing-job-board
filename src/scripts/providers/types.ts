@@ -11,7 +11,7 @@ export interface NormalizedJob {
 }
 
 export interface JobBoardProvider {
-  fetchJobs(city: string): Promise<NormalizedJob[]>
+  fetchJobs(): Promise<NormalizedJob[]>
 }
 
 export const TECH_KEYWORDS = [

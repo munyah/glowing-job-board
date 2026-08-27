@@ -9,11 +9,19 @@ generator client {
 enum City {
   LONDON
   BIRMINGHAM
+  MANCHESTER
+  LEEDS
+  BRISTOL
+  EDINBURGH
+  // Catch-all for jobs whose location doesn't match a named city above, so
+  // Company.techHubId (required) never blocks storing a job UK-wide. Not
+  // offered as a frontend search filter — see SearchPanel's CITIES list.
+  OTHER
 }
 
 model TechHub {
   id        String         @id @default(uuid())
-  name      String
+  name      String         @unique
   city      City
   lat       Float?
   lng       Float?

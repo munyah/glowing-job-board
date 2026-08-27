@@ -69,7 +69,7 @@ const SEARCH_JOBS = gql`
   }
 `
 
-const CITIES = ['LONDON', 'BIRMINGHAM'] as const
+const CITIES = ['LONDON', 'BIRMINGHAM', 'MANCHESTER', 'LEEDS', 'BRISTOL', 'EDINBURGH'] as const
 const MAX_TRAVEL_OPTIONS = [30, 45, 60, 90, 120]
 
 interface CommuterTown { id: string; name: string; closestStation: string }
